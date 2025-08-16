@@ -1,0 +1,61 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          DEFAULT: '#2D68C4',
+          50: '#EBF2FC',
+          100: '#D7E5F9',
+          200: '#AFCBF3',
+          300: '#87B1ED',
+          400: '#5F97E7',
+          500: '#2D68C4',
+          600: '#245396',
+          700: '#1B3E72',
+          800: '#122A4D',
+          900: '#091529',
+        },
+        secondary: {
+          DEFAULT: '#F29D38',
+          50: '#FEF3E6',
+          100: '#FDE8CC',
+          200: '#FBD199',
+          300: '#F9BA66',
+          400: '#F29D38',
+          500: '#E47D0E',
+          600: '#B2620B',
+          700: '#7F4708',
+          800: '#4C2B05',
+          900: '#191002',
+        },
+        gray: {
+          DEFAULT: '#6B7280',
+          50: '#F9FAFB',
+          100: '#F3F4F6',
+          200: '#E5E7EB',
+          300: '#D1D5DB',
+          400: '#9CA3AF',
+          500: '#6B7280',
+          600: '#4B5563',
+          700: '#374151',
+          800: '#1F2937',
+          900: '#111827',
+        },
+        success: '#10B981',
+        danger: '#EF4444',
+        warning: '#F59E0B',
+        info: '#3B82F6',
+      },
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+        heading: ['Poppins', 'sans-serif'],
+      },
+    },
+  },
+  plugins: [],
+}

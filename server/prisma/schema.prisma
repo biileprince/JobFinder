@@ -1,0 +1,204 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  password       String
+  phoneNumber    String?
+  phoneVerified  Boolean   @default(false)
+  role           UserRole
+  firstName      String
+  lastName       String
+  profilePicture String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  // Relations
+  companies          Company[]
+  jobListings        JobListing[]
+  jobSeekerProfile   JobSeekerProfile?
+  jobApplications    JobApplication[]
+  savedJobs          SavedJob[]
+  sentMessages       Message[]         @relation("SentMessages")
+  receivedMessages   Message[]         @relation("ReceivedMessages")
+  reports            Report[]          @relation("ReportedBy")
+
+  @@map("users")
+}
+
+enum UserRole {
+  ADMIN
+  EMPLOYER
+  JOB_SEEKER
+}
+
+model Company {
+  id          String       @id @default(uuid())
+  userId      String
+  name        String
+  logoUrl     String?
+  website     String?
+  description String?
+  industry    String?
+  location    String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  
+  // Relations
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobListings JobListing[]
+
+  @@map("companies")
+}
+
+model JobSeekerProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  headline        String?
+  summary         String?
+  experienceYears Int?
+  educationLevel  String?
+  resumeUrl       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("job_seeker_profiles")
+}
+
+model JobListing {
+  id              String           @id @default(uuid())
+  employerId      String
+  companyId       String
+  title           String
+  description     String
+  location        String
+  jobType         JobType
+  salaryMin       Float?
+  salaryMax       Float?
+  salaryCurrency  String           @default("GHS")
+  experienceLevel String?
+  educationLevel  String?
+  status          JobListingStatus @default(ACTIVE)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  expiresAt       DateTime?
+
+  // Relations
+  employer        User             @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  skills          JobSkill[]
+  applications    JobApplication[]
+  savedJobs       SavedJob[]
+  reports         Report[]
+
+  @@map("job_listings")
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  REMOTE
+}
+
+enum JobListingStatus {
+  ACTIVE
+  CLOSED
+  SUSPENDED
+}
+
+model JobSkill {
+  id     String     @id @default(uuid())
+  jobId  String
+  skill  String
+  job    JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("job_skills")
+}
+
+model JobApplication {
+  id          String              @id @default(uuid())
+  jobId       String
+  applicantId String
+  resumeUrl   String?
+  coverLetter String?
+  status      ApplicationStatus   @default(PENDING)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  // Relations
+  job         JobListing          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  applicant   User                @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+
+  @@map("job_applications")
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWED
+  INTERVIEWING
+  REJECTED
+  ACCEPTED
+}
+
+model SavedJob {
+  id        String     @id @default(uuid())
+  jobId     String
+  userId    String
+  createdAt DateTime   @default(now())
+  
+  // Relations
+  job       JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, userId])
+  @@map("saved_jobs")
+}
+
+model Message {
+  id          String    @id @default(uuid())
+  senderId    String
+  recipientId String
+  content     String
+  read        Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  
+  // Relations
+  sender      User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User      @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model Report {
+  id         String       @id @default(uuid())
+  reporterId String
+  jobId      String
+  reason     String
+  status     ReportStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+  
+  // Relations
+  reporter   User         @relation("ReportedBy", fields: [reporterId], references: [id], onDelete: Cascade)
+  job        JobListing   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
